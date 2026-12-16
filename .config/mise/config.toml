@@ -2,9 +2,6 @@
 
 [tools]
 awscli = { version = "2.43.5", symlink_bins = "true" }
-elixir = "1.20.2"
-erlang = "29.0"
-flutter = "3.38.7"
 fzf = "0.75.0"
 ghq = "1.12.0"
 github-cli = "2.106.1"
