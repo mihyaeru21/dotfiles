@@ -32,6 +32,7 @@ vim.opt.showmatch = true
 vim.opt.number = true
 vim.opt.scrolloff = 0
 vim.opt.cursorline = true -- これをsyntaxと一緒に有効にするとカーソル移動が激重になる場合がある
+vim.opt.cursorlineopt = "number" -- 表示が干渉しないように行番号だけをハイライトさせる
 vim.opt.cmdheight = 2
 vim.opt.ambiwidth = 'single' -- 一部の記号が小さくなるが罫線が半角になることで全体的に表示崩れが減る
 vim.opt.showtabline = 0 -- タブは lualine で status に表示するので本来のやつは表示しない
