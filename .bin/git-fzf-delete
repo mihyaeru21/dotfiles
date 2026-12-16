@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# git のローカルブランチを fzf で選択して削除する（Tab で複数選択可）
+set -euo pipefail
+
+usage() {
+  cat <<USAGE
+Usage: git fzf-delete [-f] [-h]
+
+Select local branches with fzf and delete them.
+Use Tab to select multiple branches.
+
+Options:
+  -f    Force delete unmerged branches without asking (git branch -D)
+  -h    Show this help
+USAGE
+}
+
+force=false
+while getopts "fh" opt; do
+  case $opt in
+    f) force=true ;;
+    h) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+done
+
+command -v fzf >/dev/null 2>&1 || { echo "error: fzf not found" >&2; exit 1; }
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "error: not a git repository" >&2; exit 1; }
+
+current=$(git branch --show-current)
+
+# 現在のブランチは削除できないので候補から除外
+branches=$(
+  git for-each-ref --format='%(refname:short)' refs/heads/ \
+    | grep -vxF -- "$current" \
+    | fzf --multi \
+        --prompt="delete (Tab to multi-select)> " \
+        --height=40% --reverse \
+        --preview='git log --oneline --graph --color=always -n 30 {}' \
+        --preview-window=right:60%
+) || exit 0   # 候補なし / Esc / Ctrl-C で何もせず終了
+
+echo "Branches to delete:"
+printf '  %s\n' $branches
+read -r -p "Delete these branches? [y/N] " ans < /dev/tty
+[[ "$ans" =~ ^[yY]$ ]] || { echo "Aborted."; exit 0; }
+
+for b in $branches; do
+  if $force; then
+    git branch -D -- "$b"
+  elif ! git branch -d -- "$b" 2>/dev/null; then
+    # 未マージで -d が失敗したときは個別に強制削除するか確認
+    read -r -p "'$b' is not fully merged. Force delete? [y/N] " ans < /dev/tty
+    if [[ "$ans" =~ ^[yY]$ ]]; then
+      git branch -D -- "$b"
+    else
+      echo "Skipped: $b"
+    fi
+  fi
+done

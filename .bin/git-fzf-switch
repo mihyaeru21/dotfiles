@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# git のブランチを fzf で選択して切り替える
+set -euo pipefail
+
+usage() {
+  cat <<USAGE
+Usage: git fzf-switch [-a] [-h]
+
+Select a branch with fzf and switch to it.
+
+Options:
+  -a    Include remote branches
+  -h    Show this help
+USAGE
+}
+
+include_remote=false
+while getopts "ah" opt; do
+  case $opt in
+    a) include_remote=true ;;
+    h) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+done
+
+command -v fzf >/dev/null 2>&1 || { echo "error: fzf not found" >&2; exit 1; }
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "error: not a git repository" >&2; exit 1; }
+
+current=$(git branch --show-current)
+
+list_branches() {
+  # ローカルブランチ（現在のブランチは除外）
+  git for-each-ref --format='%(refname:short)' refs/heads/ | grep -vxF -- "$current" || true
+  if $include_remote; then
+    # リモートブランチ（origin/HEAD などのシンボリック参照は除外）
+    git for-each-ref --format='%(refname:short) %(symref)' refs/remotes/ \
+      | awk '$2 == "" { print $1 }'
+  fi
+}
+
+branch=$(
+  list_branches | fzf \
+    --prompt="switch (current: ${current:-detached})> " \
+    --height=40% --reverse \
+    --preview='git log --oneline --graph --color=always -n 30 {}' \
+    --preview-window=right:60%
+) || exit 0   # Esc / Ctrl-C で何もせず終了
+
+if git show-ref --verify --quiet "refs/heads/$branch"; then
+  git switch "$branch"
+else
+  # リモートブランチを選んだ場合: 同名のローカルブランチを作って追跡する
+  local_name=${branch#*/}
+  if git show-ref --verify --quiet "refs/heads/$local_name"; then
+    git switch "$local_name"
+  else
+    git switch -c "$local_name" --track "$branch"
+  fi
+fi
