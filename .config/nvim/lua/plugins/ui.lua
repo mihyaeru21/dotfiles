@@ -134,26 +134,32 @@ return {
     },
     event = 'VeryLazy',
     config = function()
-      -- 2つ require するので opts で書けない
       require('scrollbar').setup({
-        show_in_active_only = true,
-        hide_if_all_visible = true,
-        excluded_filetypes = {
-          'cmp_docs',
-          'cmp_menu',
-          'noice',
-          'prompt',
-          'TelescopePrompt',
-          'dap-float',
-          'dap-repl',
-          'dapui_breakpoints',
-          'dapui_console',
-          'dapui_scopes',
-          'dapui_stacks',
-          'dapui_watches',
+        exclude = {
+          filetypes = {
+            cmp_docs = true,
+            cmp_menu = true,
+            noice = true,
+            prompt = true,
+            TelescopePrompt = true,
+            ['dap-float'] = true,
+            ['dap-repl'] = true,
+            dapui_breakpoints = true,
+            dapui_console = true,
+            dapui_scopes = true,
+            dapui_stacks = true,
+            dapui_watches = true,
+          },
+        },
+        providers = { gitsigns = true },
+        scrollbar = {
+          visibility = 'active',
+          hide_if_all_visible = true,
+        },
+        minimap = {
+          enabled = false,
         },
       })
-      require('scrollbar.handlers.search').setup()
     end,
   },
   {
