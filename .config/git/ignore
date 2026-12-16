@@ -25,4 +25,6 @@
 # WSL
 *:Zone.Identifier
 
+# claude code
 **/.claude/settings.local.json
+**/.claude/.cc-writes/
