@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# UNIX タイムスタンプを日時文字列に変換する
+set -euo pipefail
+
+if [[ $# -lt 1 || -z "$1" ]]; then
+  echo "Usage: ut2dt <unix_timestamp>" >&2
+  exit 1
+fi
+
+if date --version >/dev/null 2>&1; then
+  # GNU date (Linux)
+  date -d "@$1" '+%Y-%m-%d %H:%M:%S'
+else
+  # BSD date (macOS)
+  date -r "$1" '+%Y-%m-%d %H:%M:%S'
+fi

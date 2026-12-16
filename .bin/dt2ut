@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# 日時文字列を UNIX タイムスタンプに変換する
+set -euo pipefail
+
+if [[ $# -lt 1 || -z "$1" ]]; then
+  echo "Usage: dt2ut <datetime>" >&2
+  echo "Example: dt2ut '2025-01-02 12:34:56'" >&2
+  exit 1
+fi
+
+if date --version >/dev/null 2>&1; then
+  # GNU date (Linux)
+  date -d "$1" '+%s'
+else
+  # BSD date (macOS)
+  date -j -f '%Y-%m-%d %H:%M:%S' "$1" '+%s'
+fi
