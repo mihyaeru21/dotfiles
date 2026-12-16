@@ -4,6 +4,7 @@
 /.config/vim/plugged/
 /.config/karabiner/assets/
 /.config/zellij/layouts/*-local.kdl
+/.config/fish/fish_variables
 /zsh/history
 /zsh/antidote
 /zsh/plugins.zsh*

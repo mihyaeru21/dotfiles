@@ -1,6 +1,6 @@
-alias ll="ls -l"
-alias la="ls -a"
-alias lla="ls -al"
+alias ll="eza --icons=auto --git -l"
+alias la="eza --icons=auto --git -a"
+alias lla="eza --icons=auto --git -la"
 alias u="cd ../"
 alias uu="cd ../../"
 alias uuu="cd ../../../"
@@ -9,15 +9,9 @@ alias uuuuu="cd ../../../../../"
 alias uuuuuu="cd ../../../../../../"
 alias b="cd -"
 alias be="bundle exec"
-
-# slackのやつ
-alias st-p1="skintone.pl +1 | pbcopy"
-alias st-pray="skintone.pl pray | pbcopy"
-alias st-muscle="skintone.pl muscle | pbcopy"
-alias st-point_up="skintone.pl point_up | pbcopy"
-alias st-point_up_2="skintone.pl point_up_2 | pbcopy"
+alias norg="gron --ungron"
+alias ungron="gron --ungron"
 
 # 自分のグローバルIPを確認する
 alias global-ip='curl globalip.me'
 alias gip='global-ip'
-
