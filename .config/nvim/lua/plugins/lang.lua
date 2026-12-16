@@ -21,22 +21,23 @@ return {
       }
     end,
   },
-  {
-    'akinsho/flutter-tools.nvim',
-    version = '*',
-    ft = { 'dart' },
-    dependencies = {
-      'nvim-lua/plenary.nvim',
-      'nvim-telescope/telescope.nvim',
-    },
-    config = function()
-      require('flutter-tools').setup({
-        flutter_lookup_cmd = 'mise where flutter',
-      })
-
-      require('telescope').load_extension('flutter')
-    end,
-  },
+  -- 必要になったらコメント解除
+  -- {
+  --   'akinsho/flutter-tools.nvim',
+  --   version = '*',
+  --   ft = { 'dart' },
+  --   dependencies = {
+  --     'nvim-lua/plenary.nvim',
+  --     'nvim-telescope/telescope.nvim',
+  --   },
+  --   config = function()
+  --     require('flutter-tools').setup({
+  --       flutter_lookup_cmd = 'mise where flutter',
+  --     })
+  --
+  --     require('telescope').load_extension('flutter')
+  --   end,
+  -- },
   {
     'folke/lazydev.nvim',
     ft = { 'lua' },
