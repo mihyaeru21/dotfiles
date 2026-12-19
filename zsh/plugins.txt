@@ -10,11 +10,5 @@ zsh-users/zsh-syntax-highlighting
 # プロンプトの入力中に候補を出す
 zsh-users/zsh-autosuggestions
 
-# ^r に history fzf を割り当てる
-joshskidmore/zsh-fzf-history-search
-
-# ^g に ghq fzf を割り当てる
-subaru-shoji/zsh-fzf-ghq
-
 # プロンプトで git の情報を得る gitprompt が入る
 woefe/git-prompt.zsh

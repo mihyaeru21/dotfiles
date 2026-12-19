@@ -2,6 +2,7 @@
 . $HOME/dotfiles/zsh/plugin.zsh
 . $HOME/dotfiles/zsh/general.zsh
 . $HOME/dotfiles/zsh/alias.zsh
+. $HOME/dotfiles/zsh/fzf.zsh
 . $HOME/dotfiles/zsh/style.zsh
 
 # OS ごとの設定
