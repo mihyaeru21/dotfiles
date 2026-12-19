@@ -55,6 +55,9 @@ if status is-interactive
     # キーバインドを vi モードにする (追加のキーバインドは fish_user_key_bindings で設定)
     set -g fish_key_bindings fish_vi_key_bindings
 
+    # プロンプトは starship で表示する (設定は .config/starship.toml)
+    starship init fish | source
+
     # ssh-agent for tmux
     # https://qiita.com/sonots/items/2d7950a68da0a02ba7e4
     set -l agent $HOME/.ssh/agent

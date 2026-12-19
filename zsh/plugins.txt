@@ -9,6 +9,3 @@ zsh-users/zsh-syntax-highlighting
 
 # プロンプトの入力中に候補を出す
 zsh-users/zsh-autosuggestions
-
-# プロンプトで git の情報を得る gitprompt が入る
-woefe/git-prompt.zsh
