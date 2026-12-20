@@ -1,77 +1,88 @@
-"$schema" = 'https://starship.rs/config-schema.json'
+"$schema" = "https://starship.rs/config-schema.json"
 
 # プロンプトの前に空行を入れない
 add_newline = false
 
-# 1 行目: [user@host(ssh):dir](git)
-# 2 行目: [vi モード][終了ステータス](顔)
+# 3行の構成にする
 format = """
-[\\[](cyan)$username$hostname$directory[\\]](cyan)$git_branch$git_commit$git_status$git_state
-$character$status """
+$status$cmd_duration$time
+$username$hostname$directory$git_branch$git_commit$git_status$git_state
+$character
+"""
 
-right_format = '$time'
+## 1行目
+
+[status]
+disabled = false
+format = "$symbol"
+success_symbol = "[󰗠 ](green) "
+symbol = "[󰅙 \\($status\\)](red) "
+
+[cmd_duration]
+disabled = false
+min_time = 0
+format = "[󰔛 $duration]($style) "
+
+[time]
+disabled = false
+format = "[󱑌 $time]($style) "
+
+## 2行目
 
 [username]
 show_always = true
-format = '[$user]($style)'
-style_user = 'cyan'
-style_root = 'bold red'
+format = "[ $user]($style) "
+style_user = "yellow dimmed"
 
 [hostname]
 ssh_only = false
-ssh_symbol = '(ssh)'
-format = '[@$hostname]($style)[$ssh_symbol](magenta)'
-style = 'cyan'
+ssh_symbol = " "
+format = "[$ssh_symbol](purple)[󰟀 $hostname]($style) "
+style = "green dimmed bold"
 
 [directory]
-format = '[:$path]($style)[$read_only]($read_only_style)'
-style = 'cyan'
+format = "[$read_only]($read_only_style)[ $path]($style) "
+repo_root_format = "[$read_only]($read_only_style)[ $before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path]($style) "
+style = "cyan"
+before_repo_root_style = "cyan dimmed"
+repo_root_style = "underline blue"
 truncation_length = 0
 truncate_to_repo = false
-read_only = '(ro)'
+read_only = "  "
 
 [git_branch]
-only_attached = true
-format = '\([$branch]($style)'
-style = 'bold blue'
+format = "[$symbol$branch(:$remote_branch)]($style)"
+only_attached = false
+symbol = "󰊢 "
 
 [git_commit]
-format = '\([:$hash]($style)'
-style = 'bold cyan'
+format = "[\\($hash$tag\\)]($style)"
+tag_disabled = false
+tag_symbol = "  "
 
 [git_status]
-format = '$ahead_behind(|$conflicted$staged$modified$deleted$renamed$untracked$stashed)\)'
-ahead = '|+$count'
-behind = '|-$count'
-diverged = '|-$behind_count|+$ahead_count'
-conflicted = '[m$count](red)'
-staged = '[a$count](green)'
-modified = '[x$count](red)'
-deleted = '[d$count](red)'
-renamed = '[r$count](green)'
-untracked = '[u$count](yellow)'
-stashed = '[⚑$count](blue)'
+format = '$ahead_behind(\($conflicted$staged$modified$deleted$renamed$untracked$stashed)\)'
+ahead = "|+$count"
+behind = "|-$count"
+diverged = "|-$behind_count|+$ahead_count"
+conflicted = "[m$count](red)"
+staged = "[a$count](green)"
+modified = "[x$count](red)"
+deleted = "[d$count](red)"
+renamed = "[r$count](green)"
+untracked = "[u$count](yellow)"
+stashed = "[z$count](blue)"
 
 [git_state]
 format = '\([$state( $progress_current/$progress_total)]($style)\)'
 
+## 3行目
+
 [character]
-format = '$symbol'
+format = "$symbol> "
 success_symbol = '[\[I\]](default)'
 error_symbol = '[\[I\]](default)'
 vimcmd_symbol = '[\[N\]](yellow)'
 vimcmd_visual_symbol = '[\[V\]](yellow)'
 vimcmd_replace_symbol = '[\[R\]](yellow)'
 vimcmd_replace_one_symbol = '[\[R\]](yellow)'
-
-[status]
-disabled = false
-format = '$symbol'
-success_symbol = "[\\[0\\]\\(っ `-' c\\)](green)"
-symbol = "[\\[$status\\]\\(っ '-` c\\)](red)"
-
-[time]
-disabled = false
-format = '[\[$time\]]($style)'
-time_format = '%Y-%m-%d %H:%M:%S'
-style = 'yellow'
