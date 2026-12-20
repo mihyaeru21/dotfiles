@@ -13,14 +13,22 @@ tool=$1
 
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 
+# asdf のプラグイン名の別名でも書けるので、それらも探す (スペース区切り)
+case "$tool" in
+  node) names="node nodejs" ;;
+  go) names="go golang" ;;
+  *) names=$tool ;;
+esac
+
 declared=
 if [[ -f "$root/.tool-versions" ]]; then
-  declared=$(awk -v t="$tool" '$1 == t { print $2; exit }' "$root/.tool-versions")
+  declared=$(awk -v names="$names" 'BEGIN { n = split(names, a, " "); for (i = 1; i <= n; i++) t[a[i]] = 1 } ($1 in t) { print $2; exit }' "$root/.tool-versions")
 fi
 for f in mise.toml .mise.toml; do
   [[ -z "$declared" && -f "$root/$f" ]] || continue
   # [tools] セクション内の `tool = "x"` / `tool = { version = "x" }` / `tool = ["x", ...]` から最初の文字列を取り出す
-  declared=$(awk -v t="$tool" '
+  declared=$(awk -v names="$names" '
+    BEGIN { n = split(names, a, " "); for (i = 1; i <= n; i++) t[a[i]] = 1 }
     /^[[:space:]]*\[/ { in_tools = ($0 ~ /^[[:space:]]*\[tools\][[:space:]]*$/); next }
     in_tools {
       line = $0
@@ -28,8 +36,10 @@ for f in mise.toml .mise.toml; do
       key = line
       sub(/[[:space:]]*=.*/, "", key)
       gsub(/"/, "", key)
-      if (key == t) {
-        if (match(line, /"[^"]*"/)) print substr(line, RSTART + 1, RLENGTH - 2)
+      if (key in t) {
+        value = line
+        sub(/^[^=]*=/, "", value)
+        if (match(value, /"[^"]*"/)) print substr(value, RSTART + 1, RLENGTH - 2)
         else print "?"
         exit
       }
