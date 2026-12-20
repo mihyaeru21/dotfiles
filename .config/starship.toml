@@ -1,11 +1,10 @@
 "$schema" = "https://starship.rs/config-schema.json"
 
-# プロンプトの前に空行を入れない
-add_newline = false
+add_newline = true
 
 # 3行の構成にする
 format = """
-$status$cmd_duration$time
+$status$cmd_duration$time${custom.go}${custom.ruby}${custom.rust}${custom.node}${custom.yarn}${custom.pnpm}${custom.terraform}${custom.xcode}${custom.swift}$aws
 $username$hostname$directory$git_branch$git_commit$git_status$git_state
 $character
 """
@@ -22,10 +21,95 @@ symbol = "[󰅙 \\($status\\)](red) "
 disabled = false
 min_time = 0
 format = "[󰔛 $duration]($style) "
+show_milliseconds = true
 
 [time]
 disabled = false
 format = "[󱑌 $time]($style) "
+
+# 言語やツールのバージョンはリポジトリルートの .tool-versions / mise.toml / .mise.toml で指定されている場合のみ表示する
+# (Rust はルートの rust-toolchain.toml / rust-toolchain / Cargo.toml、Xcode は .xcode-version、Swift は .swift-version も見る。
+#  .xcode-version と .swift-version が両方ある場合は Xcode のみ表示する。詳細は .bin/repo-tool-version)
+# 組み込みのモジュールはカレントディレクトリのファイルでしか判定できないので custom module で実装している
+# 指定されていなければ出力が空になり、format 全体を () で囲んでいるので非表示になる
+[custom.go]
+command = "repo-tool-version go"
+when = true
+require_repo = true
+shell = ["bash", "--noprofile", "--norc"]
+format = "([󰟓 $output]($style) )"
+style = "cyan"
+
+[custom.ruby]
+command = "repo-tool-version ruby"
+when = true
+require_repo = true
+shell = ["bash", "--noprofile", "--norc"]
+format = "([󰴭 $output]($style) )"
+style = "red"
+
+[custom.rust]
+command = "repo-tool-version rust"
+when = true
+require_repo = true
+shell = ["bash", "--noprofile", "--norc"]
+format = "([󱘗 $output]($style) )"
+style = "red"
+
+[custom.node]
+command = "repo-tool-version node"
+when = true
+require_repo = true
+shell = ["bash", "--noprofile", "--norc"]
+format = "([ $output]($style) )"
+style = "green"
+
+[custom.yarn]
+command = "repo-tool-version yarn"
+when = true
+require_repo = true
+shell = ["bash", "--noprofile", "--norc"]
+format = "([ $output]($style) )"
+style = "blue"
+
+[custom.pnpm]
+command = "repo-tool-version pnpm"
+when = true
+require_repo = true
+shell = ["bash", "--noprofile", "--norc"]
+format = "([ $output]($style) )"
+style = "yellow"
+
+[custom.terraform]
+command = "repo-tool-version terraform"
+when = true
+require_repo = true
+shell = ["bash", "--noprofile", "--norc"]
+format = "([󱁢 $output]($style) )"
+style = "purple"
+
+[custom.xcode]
+command = "repo-tool-version xcode"
+when = true
+require_repo = true
+shell = ["bash", "--noprofile", "--norc"]
+format = "([ $output]($style) )"
+style = "blue"
+
+[custom.swift]
+command = "repo-tool-version swift"
+when = true
+require_repo = true
+shell = ["bash", "--noprofile", "--norc"]
+format = "([ $output]($style) )"
+style = "ref"
+
+[aws]
+# 認証情報が見つからなくてもプロファイルが設定されていれば表示する
+force_display = true
+format = "[$symbol$profile(\\($region\\))]($style) "
+symbol = " "
+style = "yellow"
 
 ## 2行目
 

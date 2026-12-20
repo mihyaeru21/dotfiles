@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# git リポジトリのルートにある .tool-versions / mise.toml / .mise.toml でツールが指定されていれば、そのバージョンを表示する
+# rust の場合はルートの rust-toolchain.toml / rust-toolchain / Cargo.toml も見る
+# xcode の場合はルートの .xcode-version を、swift の場合はルートの .swift-version も見る
+# 指定されていなければ何も出力しない (starship の custom module から使う)
+set -uo pipefail
+
+if [[ $# -ne 1 ]]; then
+  echo "Usage: repo-tool-version <tool>" >&2
+  exit 1
+fi
+tool=$1
+
+root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+
+declared=
+if [[ -f "$root/.tool-versions" ]]; then
+  declared=$(awk -v t="$tool" '$1 == t { print $2; exit }' "$root/.tool-versions")
+fi
+for f in mise.toml .mise.toml; do
+  [[ -z "$declared" && -f "$root/$f" ]] || continue
+  # [tools] セクション内の `tool = "x"` / `tool = { version = "x" }` / `tool = ["x", ...]` から最初の文字列を取り出す
+  declared=$(awk -v t="$tool" '
+    /^[[:space:]]*\[/ { in_tools = ($0 ~ /^[[:space:]]*\[tools\][[:space:]]*$/); next }
+    in_tools {
+      line = $0
+      sub(/^[[:space:]]+/, "", line)
+      key = line
+      sub(/[[:space:]]*=.*/, "", key)
+      gsub(/"/, "", key)
+      if (key == t) {
+        if (match(line, /"[^"]*"/)) print substr(line, RSTART + 1, RLENGTH - 2)
+        else print "?"
+        exit
+      }
+    }' "$root/$f")
+done
+if [[ "$tool" == rust ]]; then
+  # monorepo で rust-toolchain.toml はルート、workspace はサブディレクトリという構成にも対応する
+  if [[ -n "$declared" || -f "$root/rust-toolchain.toml" || -f "$root/rust-toolchain" || -f "$root/Cargo.toml" ]]; then
+    # rustup はカレントディレクトリから親をたどって rust-toolchain.toml を探すので rustc に解決させる
+    # 未インストールのツールチェインを自動インストールしてプロンプトが固まらないようにする
+    version=$(RUSTUP_AUTO_INSTALL=0 rustc --version 2>/dev/null | awk '{ print $2 }')
+    if [[ -z "$version" ]]; then
+      # 解決できなければ指定されている文字列をそのまま出す
+      if [[ -f "$root/rust-toolchain.toml" ]]; then
+        version=$(awk -F '"' '/^[[:space:]]*channel[[:space:]]*=/ { print $2; exit }' "$root/rust-toolchain.toml")
+      elif [[ -f "$root/rust-toolchain" ]]; then
+        version=$(head -n 1 "$root/rust-toolchain")
+      fi
+      version=${version:-$declared}
+    fi
+    [[ -n "$version" ]] && echo "$version"
+  fi
+  exit 0
+fi
+
+if [[ "$tool" == xcode ]]; then
+  [[ -f "$root/.xcode-version" ]] || exit 0
+  # xcodebuild -version は遅いので、選択されている Xcode の Info.plist からバージョンを読む
+  version=
+  if developer_dir=$(xcode-select -p 2>/dev/null) && [[ -f "$developer_dir/../Info.plist" ]]; then
+    version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$developer_dir/../Info.plist" 2>/dev/null)
+  fi
+  # 解決できなければ指定されている文字列をそのまま出す
+  [[ -n "$version" ]] || version=$(head -n 1 "$root/.xcode-version")
+  [[ -n "$version" ]] && echo "$version"
+  exit 0
+fi
+
+if [[ "$tool" == swift ]]; then
+  # .xcode-version もある場合は Xcode のバージョンの方を表示するので、こちらは何も出さない
+  [[ -f "$root/.xcode-version" ]] && exit 0
+  [[ -z "$declared" && -f "$root/.swift-version" ]] && declared=$(head -n 1 "$root/.swift-version")
+  [[ -n "$declared" ]] || exit 0
+  # swiftly などがカレントディレクトリから親をたどって .swift-version を探すので swift に解決させる
+  version=$(swift --version 2>/dev/null | sed -n 's/.*Swift version \([^ ]*\).*/\1/p' | head -n 1)
+  echo "${version:-$declared}"
+  exit 0
+fi
+
+[[ -n "$declared" ]] || exit 0
+
+# 実際に使われるバージョンを表示したいので mise で解決する (失敗したら指定されている文字列をそのまま出す)
+current=$(cd "$root" && mise current "$tool" 2>/dev/null)
+echo "${current:-$declared}"
